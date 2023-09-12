@@ -2,6 +2,8 @@
 
 First see [maven/gradle](https://github.com/Wyvii/NightItems/wiki/Using-Maven-Gradle)
 
+# THIS IS UNFINISHED IF YOU WANT TO SEE SOME EXAMPLES HERE [EXAMPLES](https://github.com/Wyvii/NightItems/wiki/Examples)
+
 ## Basic Item System
 
 The framework has a base implementation of items, however its suggested you make your own implementation.
