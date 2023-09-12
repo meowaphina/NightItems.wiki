@@ -32,4 +32,5 @@ dependencies {
     <version>[VERSION TAG]</version> <!-- Replace [VERSION TAG] with the version tag. e.g. 0.0.6-dev -->
 </dependency>
 ```
+
 [![](https://jitpack.io/v/NightNetwork/NightItems.svg)](https://jitpack.io/#NightNetwork/NightItems)
