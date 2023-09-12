@@ -2,7 +2,7 @@
 
 
 [![](https://jitpack.io/v/NightNetwork/NightItems.svg)](https://jitpack.io/#NightNetwork/NightItems)
-## gradle
+## Gradel
 ```groovy
 repositories {
     maven { url 'https://jitpack.io' }
@@ -15,7 +15,7 @@ dependencies {
 }
 ```
 
-## maven
+## Maven
 ```xml
 <repositories>
     <repository>
