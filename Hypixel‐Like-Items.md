@@ -1,4 +1,4 @@
-Abstract Item Implementation
+# Basic
 ```java
 public abstract class HypixelItem extends AbstractNightItem {
     public HypixelItem(String name, Material material, boolean glowing, boolean unique, List<ItemStat<?>> stats, ItemCategory category, ItemType type, Rarity rarity, List<ActionComponent> actions, String... description) {
@@ -139,4 +139,217 @@ public enum ItemType {
         return names;
     }
 
-}```
+}
+```
+
+# Components
+```java
+@Getter
+@Setter
+public class InfoComponent implements DrawableComponent {
+    private Rarity rarity;
+    private ItemCategory category;
+    private ItemType type;
+
+    public InfoComponent(Rarity rarity, ItemCategory category, ItemType type) {
+        this.rarity = rarity;
+        this.category = category;
+        this.type = type;
+    }
+
+    public InfoComponent(NBTCompound input) {
+        deserialize(input);
+    }
+
+    @Override
+    public List<String> draw(List<String> input) {
+        input.add(rarity.getColor() + "&l" + rarity.getName() + " &7(" + category.getName() + ") (" + type.getName() + ")");
+        return input;
+    }
+
+    @Override
+    public String getName() {
+        return "Info Component";
+    }
+
+    @Override
+    public NBTCompound serialize(NBTCompound input) {
+        input.setString("rarity", rarity.name());
+        input.setString("category", category.name());
+        input.setString("type", type.name());
+
+        return input;
+    }
+
+    @Override
+    public void deserialize(NBTCompound input) {
+        rarity = Rarity.valueOf(input.getString("rarity"));
+        category = ItemCategory.valueOf(input.getString("category"));
+        type = ItemType.valueOf(input.getString("type"));
+    }
+}
+```
+
+```java
+@Getter
+@Setter
+public class DescriptionComponent implements DescribableComponent {
+    private String[] description;
+
+    public DescriptionComponent(String... description) {
+        this.description = description;
+    }
+
+    public DescriptionComponent(NBTCompound input) {
+        deserialize(input);
+    }
+
+    @Override
+    public String getName() {
+        return "Description Component";
+    }
+
+    @Override
+    public NBTCompound serialize(NBTCompound input) {
+        input.setString("description", String.join(";", description));
+        return input;
+    }
+
+    @Override
+    public void deserialize(NBTCompound input) {
+        description = input.getString("description").split(";");
+    }
+
+    @Override
+    public String[] description() {
+        return description;
+    }
+}
+```
+
+## Stat Component
+```java
+public class SimpleItemStat<T> extends AbstractItemStat<T> {
+    private String id;
+    public SimpleItemStat(String name, Color color, String operator, OperatorPosition position, String... description) {
+        super(name, color, operator, position, description);
+
+        id = name.replace(" ", "_").toUpperCase();
+    }
+    public SimpleItemStat(T value, String name, Color color, String operator, OperatorPosition position, String... description) {
+        super(value, name, color, operator, position, description);
+
+        id = name.replace(" ", "_").toUpperCase();
+    }
+
+    public SimpleItemStat(String name, String id, Color color, String operator, OperatorPosition position, String... description) {
+        super(name, color, operator, position, description);
+
+        this.id = id;
+    }
+
+    public SimpleItemStat(T value, String name, String id, Color color, String operator, OperatorPosition position, String... description) {
+        super(value, name, color, operator, position, description);
+
+        this.id = id;
+    }
+
+    @Override
+    public NBTCompound serialize(NBTCompound input) {
+        NBTCompound compound = input.getOrCreateCompound("stats");
+        NBTCompound stat = compound.getOrCreateCompound(getId());
+
+        stat.setString("name", getName());
+        stat.setString("id", getId());
+        stat.setObject("value", get());
+        stat.setString("color", getColor().getHex("#"));
+        stat.setString("operator", getOperator());
+        stat.setString("position", getPosition().name());
+        StringBuilder builder = new StringBuilder();
+
+        for (String s : getDescription()) {
+            builder.append(s).append(";");
+        }
+
+        stat.setString("description", builder.toString());
+
+
+        return input;
+    }
+
+    @Override
+    public void deserialize(NBTCompound input) { }
+
+    @SuppressWarnings("unchecked")
+    public static <T> SimpleItemStat<T> load(String id, NBTCompound input) {
+        NBTCompound stat = input;
+
+        String name = stat.getString("name");
+        T value = (T) stat.getObject("value", Object.class);
+        Color color = Color.fromHex(stat.getString("color"));
+        String operator = stat.getString("operator");
+        OperatorPosition position = OperatorPosition.valueOf(stat.getString("position"));
+        String[] description = stat.getString("description").split(";");
+
+        return new SimpleItemStat<>(value, name, id, color, operator, position, description);
+    }
+}
+```
+
+```java
+public class DamageStat extends SimpleItemStat<Double> {
+    public DamageStat(double value) {
+        super(value, "Damage", new Color("#ed5858"), "+", OperatorPosition.START, "This is the damage stat.");
+    }
+}
+```
+
+# EXAMPLE
+
+```java
+public class ExampleItem extends HypixelItem {
+
+    public ExampleItem() {
+        super("Example Item", Material.STONE, true, true, List.of(new DamageStat(69_420)),
+                ItemCategory.NONE, ItemType.BLOCK, Rarity.ADMIN, List.of(new ExampleAction()),"This is an example item.");
+
+        setupDrawables();
+    }
+
+    public static class ExampleAction extends AbstractActionComponent {
+        public ExampleAction() {
+            super("Test", "RIGHT CLICK", 1000L, "This is an example action.");
+        }
+
+        @EventHandler
+        public void onPlayerRightClick(PlayerInteractEvent e) {
+            ItemStack item = e.getPlayer().getInventory().getItemInMainHand();
+            if (item.getType() == Material.AIR || item == null) return;
+
+            // you can test for the item here using ItemFactory#validate(ItemStack, String) where String is the ID of the item.
+
+            if (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK)
+                e.getPlayer().sendMessage("You right clicked!");
+        }
+    }
+}
+```
+
+# SETUP
+
+```java
+private ItemRegistry registry;
+private ItemFactory factory;
+```
+
+```java
+this.registry = new ItemRegistry();
+this.factory = new ItemFactory(registry, {PLUGIN});
+
+registry.register(new ExampleItem(), {PLUGIN});
+```
+
+# GIVING THE ITEM TO A PLAYER
+```java
+player.getInventory().addItem(factory.build(new ExampleItem()));
+```
