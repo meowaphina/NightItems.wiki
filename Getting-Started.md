@@ -85,6 +85,14 @@ public String[] description() {
 }
 ```
 
+as well as the component's name
+```java
+@Override
+public String getName() {
+    return "Description Component";
+}
+```
+
 #### Serializable Components
 **[OPTIONALLY]** if you want to serialize this I suggest adding a constructor that takes in an NBTCompound from the NBTAPI
 
