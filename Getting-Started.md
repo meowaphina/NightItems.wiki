@@ -26,6 +26,7 @@ public abstract class MyItemBase extends AbstractNightItem {
 
         setupDrawables()
     }
+}
 ```
 
 ## [Optionally] you can implement the #draw method to customize the text that gets displayed on the items name
@@ -41,4 +42,71 @@ Ok now that we have our item base we can move on to step 2
 # Creating Components
 
 Creating components is trivial and a simple task, there are a few simple components built in you can implement e.g.
+The base of all of them which is
+## Base Components
+ItemComponent
+
+and...
 AbstractActionComponent,
+DescribableComponent,
+DrawableComponent,
+TreeComponent<T>,
+AbstractItemStat<T>
+
+## Creating Components
+
+but lets say we want a custom component that can contain an items rarity, category and type, and a second component which can hold the description for the item,
+
+### Description Component
+We can create the description component by defining a new class that implements DescribableComponent
+
+```java
+public class DescriptionComponent implements DescribableComponent
+```
+
+We can then define the description field
+```java
+private String[] description;
+```
+
+then the constructor
+
+```java
+public DescriptionComponent(String... description) {
+    this.description = description;
+}
+```
+
+then implement the #description method
+```java
+@Override
+public String[] description() {
+    return description;
+}
+```
+
+#### Serializable Components
+**[OPTIONALLY]** if you want to serialize this I suggest adding a constructor that takes in an NBTCompound from the NBTAPI
+
+```java
+public DescriptionComponent(NBTCompound input) {
+    deserialize(input);
+}
+```
+
+then you have to implement the serialize and deserialize method
+
+```java
+@Override
+public NBTCompound serialize(NBTCompound input) {
+    input.setString("description", String.join(";", description));
+    return input;
+}
+
+@Override
+public void deserialize(NBTCompound input) {
+    description = input.getString("description").split(";");
+}
+```
+
+
